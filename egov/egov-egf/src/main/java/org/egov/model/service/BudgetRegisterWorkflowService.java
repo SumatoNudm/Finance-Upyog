@@ -19,6 +19,8 @@ import org.egov.infra.validation.exception.ValidationException;
 import org.egov.infra.workflow.matrix.entity.WorkFlowMatrix;
 import org.egov.infra.workflow.service.SimpleWorkflowService;
 import org.egov.model.budget.BudgetRegister;
+import org.egov.model.budget.register.action.BudgetAction;
+import org.egov.model.budget.register.action.BudgetActionDTO;
 import org.egov.model.repository.BudgetRegisterWorkflowRepository;
 import org.egov.pims.commons.Position;
 import org.egov.utils.FinancialConstants;
@@ -646,6 +648,57 @@ public class BudgetRegisterWorkflowService {
 
     public void save(BudgetRegister currentBudgetRegister) {
         budgetRegisterWorkflowRepository.save(currentBudgetRegister);
+    }
+
+    @Transactional
+    public void budgetRegisterStateApproved(final BudgetRegister budgetRegister, final BudgetActionDTO budgetActionDTO) throws Exception {
+
+
+        EgwStatus currentStatus = budgetRegister.getStatus();
+
+        if (currentStatus.equals(egwStatusDAO.getStatusByModuleAndCode(FinancialConstants.BUDGET_MODULE, FinancialConstants.BUDGET_STATE_APPROVED))) {
+            throw new Exception("Budget already approved !");
+        }
+
+
+
+        WorkFlowMatrix workFlowMatrix;
+        String stateValue = "";
+
+        if (budgetActionDTO.getBudgetAction() == BudgetAction.STATE_REJECTED) {
+            stateValue = FinancialConstants.BUDGET_DMA_REJECTED;
+            budgetRegister.transition().end()
+                    .withSenderName("DMA")
+                    .withComments(budgetActionDTO.getRemarks())
+                    .withStateValue(stateValue)
+                    .withDateInfo(new DateTime().toDate())
+                    .withNextAction("")
+                    .withNatureOfTask(FinancialConstants.WORKFLOWTYPE_BUDGET_REGISTER_DISPLAYNAME);
+
+            budgetRegister.setStatus(egwStatusDAO.getStatusByModuleAndCode(FinancialConstants.BUDGET_MODULE, FinancialConstants.BUDGET_REJECTED_STATUS));
+
+        } else if (budgetActionDTO.getBudgetAction() == BudgetAction.STATE_APPROVED) {
+            workFlowMatrix = egBudgetRegisterWorkflowService.getWfMatrix(budgetRegister.getStateType(), null, null, null, budgetRegister.getCurrentState().getValue(), null);
+
+            stateValue = workFlowMatrix.getNextState();
+
+            budgetRegister.transition().end()
+                    .withSenderName("DMA")
+                    .withComments(budgetActionDTO.getRemarks())
+                    .withStateValue(stateValue)
+                    .withDateInfo(new Date())
+                    .withNextAction(workFlowMatrix.getNextAction())
+                    .withNatureOfTask(FinancialConstants.WORKFLOWTYPE_BUDGET_REGISTER_DISPLAYNAME);
+
+            budgetRegister.setStatus(egwStatusDAO.getStatusByModuleAndCode(FinancialConstants.BUDGET_MODULE, FinancialConstants.BUDGET_STATE_APPROVED));
+
+
+        }
+
+
+        save(budgetRegister);
+
+
     }
 }
 

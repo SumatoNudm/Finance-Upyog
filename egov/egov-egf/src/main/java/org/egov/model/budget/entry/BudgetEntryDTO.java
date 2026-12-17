@@ -35,6 +35,8 @@ public class BudgetEntryDTO {
 
     private String budgetHeadStateCode;
 
+    private Long budgetHeadOrder;
+
     private String budgetCode;
 
     private BigDecimal currentEstimate;
