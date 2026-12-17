@@ -53,6 +53,7 @@ import java.util.GregorianCalendar;
 import java.util.Map;
 
 import org.egov.infstr.utils.EGovConfig;
+import org.python.antlr.ast.Str;
 
 /**
  * @author Manikanta will have all statuses of bill
@@ -134,6 +135,7 @@ public interface FinancialConstants {
 	public static final String BUDGET_FORWARDED_FROM_EO = "EO_FORWARDED";
 	public static final String BUDGET_REVERTED = "REVERTED";
 	public static final String BUTTON_FORWARD_TO_DMA = "Forward to DMA";
+	public static final String BUDGET_STATE_APPROVED = "APPROVED";
 
 	// Status for Pension Bills
 	public static final String PENSIONBILL_CANCELLED_STATUS = "Cancelled";
@@ -376,6 +378,8 @@ public interface FinancialConstants {
 	public static final String BUTTONCANCEL = "Cancel";
 	public static final String BUTTONVERIFY = "Verify";
 	public static final String BUTTONFORWARD_TO_DMA = "Forward to DMA";
+
+	public static final String BUDGET_DMA_REJECTED = "DMA_REJECTED";
 
 	public static final String WORKFLOW_STATE_NEW = "NEW";
 	public static final String WORKFLOW_STATE_APPROVED = "Approved";
