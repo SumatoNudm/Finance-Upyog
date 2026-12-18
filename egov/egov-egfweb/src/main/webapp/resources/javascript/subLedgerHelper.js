@@ -195,7 +195,7 @@
 			if(entity_array.length==2)
 			{
 				document.getElementById('accEntitycode').value=entity_array[0].split("`-`")[0];
-				document.getElementById('accEntityKey').value=entity_array[1];
+				document.getElementById('accEntityKey').value=entity_array[1].split("~")[0];
 				document.getElementById('entityName').value=entity_array[0].split("`-`")[1];
 				
 			}/*else{

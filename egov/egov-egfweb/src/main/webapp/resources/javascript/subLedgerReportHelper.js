@@ -95,11 +95,14 @@ function openEntitySearch()
 function popupCallback(arg0, srchType) {
 	var entity_array = arg0.split("^#");
 	if(srchType == 'EntitySearch' ) {
-		if(entity_array.length==3)
+		if(entity_array.length>=3)
 		{
 			document.getElementById('accEntityList').value=entity_array[0];
 			document.getElementById('accEntityKey').value=entity_array[2];
 			document.getElementById('entityName').value=entity_array[1];
+			var amountField=document.getElementById('amount');
+			if(amountField)
+				amountField.value=entity_array[3] || "";
 		}
 		else
 		{
@@ -392,6 +395,28 @@ function splitEntitiesDetailCode(obj)
 		}
 	}
 }
+
+/*function splitEntitiesDetailCode(obj)
+{
+	var entity=obj.value;
+	if(entity.trim()!="")
+	{
+		var entity_array=entity.split("`~`");
+		if(entity_array.length==2)
+		{
+			var codeName=entity_array[0].split("`-`");
+			var idAmount=entity_array[1].split("~");   // id~amount
+
+			document.getElementById('accEntityList').value=codeName[0];
+			document.getElementById('accEntityKey').value=idAmount[0];
+			document.getElementById('entityName').value=codeName[1];
+
+			var amountField=document.getElementById('amount');   // your Amount field's id
+			if(amountField)
+				amountField.value=idAmount[1] || "";
+		}
+	}
+}*/
 String.prototype.trim = function () {
     return this.replace(/^\s*/, "").replace(/\s*$/, "");
 };

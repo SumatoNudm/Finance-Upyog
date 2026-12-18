@@ -147,16 +147,18 @@ function entityName_initialize(rowindex) {
 					if(accountDetailType == null || accountDetailType == ""){
 						bootbox.alert("Please select Type");
 					}
-					return url + query + '&accountDetailType=' + accountDetailType ;
+					return url + query + '&accountDetailType=' + accountDetailType + '&includeAmount=true';
 				},
 	            dataType: "json",
 	            filter : function(data) {
 					return $.map(data, function(ct) {
+						var parts = ct.split("~");
 						return {
-							code:ct.split("~")[0].split("-")[0],
-							name : ct.split("~")[0].split("-")[1],
-							id : ct.split("~")[1],
-							codeAndName:ct
+							code: parts[0].split("-")[0],
+							name: parts[0].split("-")[1],
+							id: parts[1],
+							amount: parts[2] || "",
+							codeAndName: parts[0] + "~" + parts[1]
 						};
 					});
 				}
@@ -175,6 +177,7 @@ $('.subLedgerDetailKeyName').typeahead({
  }).on('typeahead:selected typeahead:autocompleted', function (event, data) {
 		$(this).parents("tr:first").find('.subLedgerDetailDetailKeyId ').val(data.id);
 	   	$(this).parents("tr:first").find('.subLedgerName').val(data.name);
+	   	$(this).parents("tr:first").find('.subLedgerAmount').val(data.amount || "");
  });
 }
 function addAccountDetailsRow() { 

@@ -131,6 +131,7 @@
 						<th class="bluebgheadtd"><s:text name="lbl.passed.amount"/></th>
 						<th class="bluebgheadtd"><s:text name="lbl.bill.status"/></th>
 						<th class="bluebgheadtd"><s:text name="lbl.owner.name"/></th>
+                        <th class="bluebgheadtd"><s:text name="lbl.bill.action"/></th>
 					</tr>
 
 					<s:iterator var="p" value="billList" status="s">
@@ -168,6 +169,17 @@
 							<td style="text-align: center"
 								class="text-center bluebox setborder "><s:property
 									value="%{ownerName}" /></td>
+							<td style="text-align: center" class="text-center bluebox setborder">
+                                <s:if test="%{expendituretype == 'Expense'}">
+                                    <a href="#" data-billnumber="<s:property value='%{billnumber}' />"
+                                       onclick="createFromBill(this.getAttribute('data-billnumber')); return false;">
+                                       Recreate Bill
+                                    </a>
+                                </s:if>
+                                <s:else>
+                                    -
+                                </s:else>
+                            </td>
 						</tr>
 					</s:iterator>
 				</table>
@@ -329,6 +341,27 @@ function changeMandatoryField()
 			}
 		
 	}
+
+
+	function createFromBill(billNumber) {
+        var target = 'newBill' + new Date().getTime();
+        window.open('', target, 'width=900,height=700,scrollbars=1');
+
+        // Built on document.body because it cannot be nested inside billRegisterForm
+        var form = jQuery('<form>', {
+            method : 'post',
+            action : '${pageContext.request.contextPath}/expensebill/newCopyForm',
+            target : target
+        });
+        form.append(jQuery('<input>', { type : 'hidden', name : 'copyBillNumber', value : billNumber }));
+        form.append(jQuery('<input>', { type : 'hidden', name : '${_csrf.parameterName}', value : '${_csrf.token}' }));
+        form.appendTo(document.body);
+        form.submit();
+        form.remove();
+    }
+
+
+
 </script>
 
 </body>

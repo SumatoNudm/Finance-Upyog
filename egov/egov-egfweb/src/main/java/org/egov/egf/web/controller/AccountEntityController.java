@@ -91,7 +91,7 @@ public class AccountEntityController {
 
 	private static final List<String> REQUIRED_HEADERS = Arrays.asList("Name*", "Code*");
 	private static final List<String> ALLOWED_HEADERS =
-			Arrays.asList("Sr No", "Name*", "Code*", "Narration", "Active");
+			Arrays.asList("Sr No", "Name*", "Code*", "Narration", "Amount", "Active");
 
 	private final Logger LOGGER = LoggerFactory.getLogger(AccountEntityController.class);
 

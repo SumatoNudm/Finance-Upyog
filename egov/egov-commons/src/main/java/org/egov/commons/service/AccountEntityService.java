@@ -48,6 +48,7 @@
 
 package org.egov.commons.service;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 import javax.persistence.EntityManager;
@@ -227,6 +228,12 @@ public class AccountEntityService implements EntityTypeService {
 				result.getSkipped().add("Row " + (line-1) + ": Code already exists, skipped - " + code);
 				continue;
 			}
+			try {
+				parseAmount(r.getAmount());
+			} catch (NumberFormatException e) {
+				errors.add("Row " + (line - 1) + ": Invalid amount - " + r.getAmount());
+				continue;
+			}
 			toCreate.add(r);
 		}
 		if (!errors.isEmpty())
@@ -241,10 +248,24 @@ public class AccountEntityService implements EntityTypeService {
 			entity.setNarration(r.getNarration());
 			entity.setIsactive(active);
 			entity.setAccountdetailtype(type);
+			entity.setAmount(parseAmount(r.getAmount()));
 			create(entity);
 		}
 		result.setSaved(toCreate.size());
 		return result;
+	}
+
+
+
+	private BigDecimal parseAmount(String value) {
+		if (value == null || value.trim().isEmpty())
+			return null;
+		BigDecimal amount = new BigDecimal(value.trim().replace(",", ""));
+		if (amount.signum() < 0
+				|| amount.stripTrailingZeros().scale() > 2
+				|| amount.precision() - amount.scale() > 16)
+			throw new NumberFormatException("Invalid amount: " + value);
+		return amount;
 	}
 
 }

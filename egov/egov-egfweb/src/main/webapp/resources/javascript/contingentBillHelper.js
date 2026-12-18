@@ -780,7 +780,7 @@ function openSearchWindow(obj, type) {
 function popupCallback(arg0, srchType) {
 	var entity_array = arg0.split("^#");
 	if(srchType == 'EntitySearch' ) {
-		if(entity_array.length==3)
+		if(entity_array.length>=3)
 		{
 			document.getElementById("detailCode").value=entity_array[0];
 			document.getElementById("detailName").value=entity_array[1];
