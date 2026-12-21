@@ -49,6 +49,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ taglib uri="/WEB-INF/tags/cdn.tld" prefix="cdn" %>
 <style>
   span { cursor: pointer; }
@@ -66,30 +67,49 @@
 				<th><spring:message code="lbl.account.code" text="Account Code"/></th>
 				<th><spring:message code="lbl.account.head" text="Account Head"/></th>
 				<th><spring:message code="lbl.debit.amount" text="Debit Amount"/></th>
-				<th><spring:message code="lbl.action" text="Action"/></th> 					
+				<th><spring:message code="lbl.action" text="Action"/></th>
 			</tr>
 		</thead>
 		<tbody>
-			<tr id="debitdetailsrow">
-				<td>
-					<input type="text" id="tempDebitDetails[0].debitGlcode" name="tempDebitDetails[0].debitGlcode" class="form-control table-input debitDetailGlcode debitGlcode"  data-errormsg="Account Code is mandatory!" data-idx="0" data-optional="0"   placeholder="Type first 3 letters of Account code">
-					<form:hidden path="" name="tempDebitDetails[0].glcode" id="tempDebitDetails[0].glcode" class="form-control table-input hidden-input debitaccountcode"/> 
-					<form:hidden path="" name="tempDebitDetails[0].glcodeid" id="tempDebitDetails[0].glcodeid" class="form-control table-input hidden-input debitdetailid"/> 
-					<form:hidden path="" name="tempDebitDetails[0].isSubLedger" id="tempDebitDetails[0].isSubLedger" class="form-control table-input hidden-input debitIsSubLedger"/>
-					<form:hidden path="" name="tempDebitDetails[0].detailTypeId" id="tempDebitDetails[0].detailTypeId" class="form-control table-input hidden-input debitDetailTypeId"/>
-					<form:hidden path="" name="tempDebitDetails[0].detailKeyId" id="tempDebitDetails[0].detailKeyId" class="form-control table-input hidden-input debitDetailKeyId"/>
-					<form:hidden path="" name="tempDebitDetails[0].detailTypeName" id="tempDebitDetails[0].detailTypeName" class="form-control table-input hidden-input debitDetailTypeName"/>
-					<form:hidden path="" name="tempDebitDetails[0].detailKeyName" id="tempDebitDetails[0].detailKeyName" class="form-control table-input hidden-input debitDetailKeyName"/>
-				</td>
-				<td>
-					<input type="text" id="tempDebitDetails[0].debitAccountHead" name="tempDebitDetails[0].debitAccountHead" class="form-control debitdetailname" disabled>  
-				</td>
-				<td>
-					<form:input path="" name="tempDebitDetails[0].debitamount" id="tempDebitDetails[0].debitamount"  data-errormsg="Debit Amount is mandatory!" onkeyup="decimalvalue(this);" onblur="calcualteNetpaybleAmount();" data-pattern="decimalvalue" data-idx="0" data-optional="0" class="form-control table-input text-right debitAmount"   maxlength="12" />
-				</td> 
-				<td class="text-center"><span style="cursor:pointer;" onclick="addDebitDetailsRow();" tabindex="0" id="tempDebitDetails[0].addButton" data-toggle="tooltip" title="" data-original-title="press SPACE to Add!" aria-hidden="true"><i class="fa fa-plus"></i></span>
-				 <span class="add-padding debit-delete-row" onclick="deleteDebitDetailsRow(this);"><i class="fa fa-trash"  aria-hidden="true" data-toggle="tooltip" title="" data-original-title="Delete!"></i></span> </td>
-			</tr>
-		</tbody>
+          <c:set var="rowCount" value="${empty copiedDebitLines ? 1 : fn:length(copiedDebitLines)}"/>
+          <c:forEach begin="0" end="${rowCount - 1}" var="i">
+            <c:set var="d" value="${copiedDebitLines[i]}"/>
+            <c:set var="p" value="tempDebitDetails[${i}]"/>
+            <tr id="debitdetailsrow">
+              <td>
+                <input type="text" id="${p}.debitGlcode" name="${p}.debitGlcode" value="${fn:escapeXml(d.chartOfAccounts.glcode)}" class="form-control table-input debitDetailGlcode debitGlcode" data-errormsg="Account Code is mandatory!" data-idx="${i}" data-optional="0" placeholder="Type first 3 letters of Account code">
+                <input type="hidden" id="${p}.glcode" name="${p}.glcode" value="${fn:escapeXml(d.chartOfAccounts.glcode)}" class="form-control table-input hidden-input debitaccountcode">
+                <input type="hidden" id="${p}.glcodeid" name="${p}.glcodeid" value="${d.glcodeid}" class="form-control table-input hidden-input debitdetailid">
+                <input type="hidden" id="${p}.isSubLedger" name="${p}.isSubLedger" class="form-control table-input hidden-input debitIsSubLedger">
+                <input type="hidden" id="${p}.detailTypeId" name="${p}.detailTypeId" class="form-control table-input hidden-input debitDetailTypeId">
+                <input type="hidden" id="${p}.detailKeyId" name="${p}.detailKeyId" class="form-control table-input hidden-input debitDetailKeyId">
+                <input type="hidden" id="${p}.detailTypeName" name="${p}.detailTypeName" class="form-control table-input hidden-input debitDetailTypeName">
+                <input type="hidden" id="${p}.detailKeyName" name="${p}.detailKeyName" class="form-control table-input hidden-input debitDetailKeyName">
+              </td>
+              <td>
+                <input type="text" id="${p}.debitAccountHead" name="${p}.debitAccountHead" value="${fn:escapeXml(d.chartOfAccounts.name)}" class="form-control debitdetailname" disabled>
+              </td>
+              <td>
+                <input type="text" id="${p}.debitamount" name="${p}.debitamount" value="" data-errormsg="Debit Amount is mandatory!" onkeyup="decimalvalue(this);" onblur="calcualteNetpaybleAmount();" data-pattern="decimalvalue" data-idx="${i}" data-optional="0" class="form-control table-input text-right debitAmount" maxlength="12">
+              </td>
+              <td class="text-center">
+                <span onclick="addDebitDetailsRow();" tabindex="0" id="${p}.addButton" data-toggle="tooltip" title="press SPACE to Add!"><i class="fa fa-plus"></i></span>
+                <span class="add-padding debit-delete-row" onclick="deleteDebitDetailsRow(this);"><i class="fa fa-trash" data-toggle="tooltip" title="Delete!"></i></span>
+              </td>
+            </tr>
+          </c:forEach>
+        </tbody>
 	</table>
 </div>
+
+
+<c:if test="${not empty copiedDebitLines}">
+<script>
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            debitAmountrowcount = ${fn:length(copiedDebitLines) - 1};
+            calcualteNetpaybleAmount();
+        }, 500);
+    });
+</script>
+</c:if>

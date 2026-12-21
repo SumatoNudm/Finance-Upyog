@@ -71,9 +71,11 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.struts2.dispatcher.multipart.MultiPartRequestWrapper;
 import org.apache.struts2.dispatcher.multipart.UploadedFile;
+import org.egov.commons.CChartOfAccounts;
 import org.egov.egf.budget.model.BudgetControlType;
 import org.egov.egf.budget.service.BudgetControlTypeService;
 import org.egov.egf.commons.CommonsUtil;
+import org.egov.egf.expensebill.service.ExpenseBillCopyService;
 import org.egov.egf.expensebill.service.ExpenseBillService;
 import org.egov.egf.utils.FinancialUtils;
 import org.egov.eis.web.contract.WorkflowContainer;
@@ -83,6 +85,7 @@ import org.egov.infra.filestore.service.FileStoreService;
 import org.egov.infra.microservice.utils.MicroserviceUtils;
 import org.egov.infra.validation.exception.ValidationException;
 import org.egov.model.bills.DocumentUpload;
+import org.egov.model.bills.EgBilldetails;
 import org.egov.model.bills.EgBillregister;
 import org.egov.utils.FinancialConstants;
 import org.hibernate.validator.constraints.SafeHtml;
@@ -126,6 +129,8 @@ public class CreateExpenseBillController extends BaseBillController {
 
 	private static final String APPROVAL_DESIGNATION = "approvalDesignation";
 
+	private static final String COPIED_FROM = "copiedFromBillId";
+
 	private static final int BUFFER_SIZE = 4096;
 
 	@Autowired
@@ -136,6 +141,9 @@ public class CreateExpenseBillController extends BaseBillController {
 	private FileStoreService fileStoreService;
 	@Autowired
 	private FinancialUtils financialUtils;
+
+	@Autowired
+	private ExpenseBillCopyService expenseBillCopyService;
 
 	@Autowired
 	private CommonsUtil commonsUtil;
@@ -383,6 +391,70 @@ public class CreateExpenseBillController extends BaseBillController {
 			outStream.flush();
 		}
 	}
+
+
+	@PostMapping(value = "/newCopyForm")
+	public String showNewCopyForm(@ModelAttribute("egBillregister") final EgBillregister egBillregister, final Model model,
+							  HttpServletRequest request) {
+		LOGGER.info("New expensebill creation request created");
+		setDropDownValues(model);
+
+		EgBillregister bill = egBillregister;
+		final Long sourceId = resolveSourceBillId(request);
+		if (sourceId != null) {
+			bill = expenseBillCopyService.copyOf(sourceId);
+			model.addAttribute("egBillregister", bill);
+			addCopyAttributes(model, sourceId);
+		}
+
+		model.addAttribute(STATE_TYPE, bill.getClass().getSimpleName());
+		prepareWorkflow(model, bill, new WorkflowContainer());
+		prepareValidActionListByCutOffDate(model);
+		if (isBillDateDefaultValue) {
+			bill.setBilldate(new Date());
+		}
+		/*if (sourceId != null) {
+			prepareBillDetailsForView(bill);
+		}*/
+		if (sourceId != null) {
+			final List<EgBilldetails> debitLines = bill.getEgBilldetailes().stream()
+					.filter(d -> d.getDebitamount() != null && d.getDebitamount().signum() > 0)
+					.collect(java.util.stream.Collectors.toList());
+			model.addAttribute("copiedDebitLines", debitLines);
+			LOGGER.info("copied debit lines=" + debitLines.size());
+
+			prepareBillDetailsForView(bill);
+		}
+
+
+
+		model.addAttribute("tutorial", microserviceUtils.getTutorial("transactions.billsAccounting.expenseBill"));
+		return EXPENSEBILL_FORM;
+	}
+
+/** The bill picked on the search page, otherwise the last created expense bill. */
+
+	private Long resolveSourceBillId(final HttpServletRequest request) {
+		final String billNumber = request.getParameter("copyBillNumber");
+		if (StringUtils.isBlank(billNumber))
+			return expenseBillCopyService.findLastExpenseBillId();
+
+		final EgBillregister selected = expenseBillService.getByBillnumber(billNumber);
+		if (selected == null || !FinancialConstants.STANDARD_EXPENDITURETYPE_CONTINGENT
+				.equalsIgnoreCase(selected.getExpendituretype()))
+			return null; // opens a blank form
+		return selected.getId();
+	}
+
+
+	private void addCopyAttributes(final Model model, final Long sourceId) {
+		model.addAttribute(COPIED_FROM, sourceId);
+		model.addAttribute("previousDocuments", expenseBillService.findByObjectIdAndObjectType(sourceId,
+				FinancialConstants.FILESTORE_MODULEOBJECT));
+	}
+
+
+
 
 	private EgBillregister getBillDocuments(final EgBillregister egBillregister) {
 		List<DocumentUpload> documentDetailsList = expenseBillService

@@ -112,18 +112,34 @@ function downloadTemplate() {
         { header: "Name*",     key: "name",      width: 30 },
         { header: "Code*",     key: "code",      width: 15 },
         { header: "Narration", key: "narration", width: 40 },
+        { header: "Amount",    key: "amount",    width: 15 },
         { header: "Active",    key: "active",    width: 10 }
     ];
 
     ws.addRows([
-        [1, "Sample Entity 1", "12345", "Sample narration", "Yes"]
+        [1, "Sample Entity 1", "12345", "Sample narration", 1000.00, "Yes"]
     ]);
 
     ws.getRow(1).font = { bold: true };
 
     // Yes/No dropdown on the Active column (E), rows 2 to 1000
     for (var r = 2; r <= 1000; r++) {
+
+
+        // Amount (column E): number, 0 or more
         ws.getCell("E" + r).dataValidation = {
+            type: "decimal",
+            operator: "greaterThanOrEqual",
+            allowBlank: true,
+            formulae: [0],
+            showErrorMessage: true,
+            errorStyle: "stop",
+            errorTitle: "Invalid value",
+            error: "Please enter a valid amount (0 or more)"
+        };
+
+        // Active (column F): Yes/No dropdown
+        ws.getCell("F" + r).dataValidation = {
             type: "list",
             allowBlank: true,
             formulae: ['"Yes,No"'],
@@ -204,7 +220,7 @@ function downloadTemplate() {
 
 
                // Validate header row before parsing
-               var expectedHeaders = ["Sr No", "Name*", "Code*", "Narration", "Active"];
+               var expectedHeaders = ["Sr No", "Name*", "Code*", "Narration", "Amount", "Active"];
                var headerRows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });
                var actualHeaders = (headerRows[0] || []).map(function (h) { return String(h).trim(); });
 
@@ -229,11 +245,24 @@ function downloadTemplate() {
                 // Parse with raw:false so all values become strings; skip the header row (offset:1)
                 // Use header:1 to get raw arrays, then map manually so field names match
                 // the @SerializedName keys in AccountEntityUploadRow
-                var rawRows = XLSX.utils.sheet_to_json(sheet, {
-                    raw: false,
-                    defval: "",
-                    header: ["Sr No", "Name*", "Code*", "Narration", "Active"]
-                });
+               var rawRows = XLSX.utils.sheet_to_json(sheet, {
+                   raw: false,
+                   defval: "",
+                   header: expectedHeaders
+               });
+
+               // Read actual cell values too, so Excel's display format doesn't change the amount
+               var valueRows = XLSX.utils.sheet_to_json(sheet, {
+                   raw: true,
+                   defval: "",
+                   header: expectedHeaders
+               });
+
+               rawRows.forEach(function (row, i) {
+                   row["Amount"] = String(valueRows[i]["Amount"]).trim();
+               });
+
+
 
                 // rawRows[0] is the header row itself — remove it
                 if (rawRows.length > 0) {

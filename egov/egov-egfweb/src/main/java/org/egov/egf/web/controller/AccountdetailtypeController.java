@@ -218,8 +218,11 @@ public class AccountdetailtypeController {
 	@GetMapping(value = "/view/{id}")
 	public String view(@PathVariable("id") final Integer id, Model model) {
 		Accountdetailtype accountdetailtype = accountdetailtypeService.findOne(id);
+		List<CChartOfAccountDetail> chartOfAccountDetails =
+				chartOfAccountDetailService.getByDetailTypeId(accountdetailtype.getId());
 		prepareNewForm(model);
 		model.addAttribute(ACCOUNTDETAILTYPE, accountdetailtype);
+		model.addAttribute("chartOfAcc", chartOfAccountDetails);
 		return ACCOUNTDETAILTYPE_VIEW;
 	}
 

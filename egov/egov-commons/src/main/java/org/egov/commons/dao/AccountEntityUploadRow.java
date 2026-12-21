@@ -23,6 +23,20 @@ public class AccountEntityUploadRow {
 
     @SerializedName("Active")
     private String active;
+
+    @SerializedName("Amount")
+    @JsonProperty("Amount")
+    private String amount;
+
+
+    public String getAmount() {
+        return amount;
+    }
+
+    public void setAmount(String amount) {
+        this.amount = amount;
+    }
+
     public String getActive() { return active; }
     public void setActive(String active) { this.active = active; }
 

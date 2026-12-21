@@ -50,9 +50,9 @@
 <%@ taglib prefix="s" uri="/WEB-INF/tags/struts-tags.tld"%>
 <head>
 <script type="text/javascript">
-function goToParent(code, name, id) {
+function goToParent(code, name, id, amount) {
 	var srchType = '<s:property value="%{searchType}" />';
-	var passingValue = code+"^#"+name+"^#"+id;
+	var passingValue = code+"^#"+name+"^#"+id+"^#"+(amount || "");
 	window.opener.popupCallback(passingValue, srchType);
 	window.close();
 }
@@ -91,7 +91,7 @@ function goToParent(code, name, id) {
 								<s:iterator var="s" value="entitiesList" status="status">
 									<tr>
 										<td align="left" width="40%">&nbsp;&nbsp;<a href="#"
-											onclick="goToParent('<s:property value="%{code}" />', '<s:property value="%{name}" />', '<s:property value="%{id}" />' );"><s:property
+											onclick="goToParent('<s:property value="%{code}" />', '<s:property value="%{name}" />', '<s:property value="%{id}" />', '<s:property value="%{amount}" />');"><s:property
 													value="%{code}" /></a></td>
 										<td align="left" width="60%">&nbsp;&nbsp;<s:property
 												value="%{name}" /></td>

@@ -492,7 +492,7 @@ function splitEntitiesDetailCode(obj) {
 					+ ']' + '.accountdetailkeyValue').value = entity_array[0]
 					.split("`-`")[0];
 			document.getElementById(TRANSACTIONSUMMARYLIST + '[' + $currRow
-					+ ']' + '.accountdetailkey').value = entity_array[1];
+					+ ']' + '.accountdetailkey').value = entity_array[1].split("~")[0];;
 		}
 	}
 
@@ -1170,7 +1170,7 @@ function openSearchWindowFromOB(obj) {
 function popupCallback(arg0, srchType) {
 	var entity_array = arg0.split("^#");
 	if (srchType == 'EntitySearch') {
-		if (entity_array.length == 3) {
+		if (entity_array.length >= 3) {
 			document.getElementById('transactionSummaryList' + '['
 					+ acctTypeCurrRow + ']' + '.accountdetailkey').value = entity_array[2];
 			var accountdetailkeyValue = document

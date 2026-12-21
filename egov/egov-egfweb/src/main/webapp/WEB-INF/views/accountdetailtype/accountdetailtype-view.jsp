@@ -97,6 +97,17 @@
 						</div>
 						<div class="col-sm-3 add-margin view-content">${accountdetailtype.fullQualifiedName}</div>
 					</div>
+					<div class="row add-border">
+                    	<div class="col-xs-3 add-margin">
+                    		<spring:message code="lbl.accountcode" text="Account code"/>
+                    	</div>
+                    	<div class="col-sm-9 add-margin view-content">
+                    		<c:forEach var="detail" items="${chartOfAcc}" varStatus="st">
+                    			<c:out value="${detail.glCodeId.glcode}"/> - <c:out value="${detail.glCodeId.name}"/>
+                    			<c:if test="${!st.last}"><br/></c:if>
+                    		</c:forEach>
+                    	</div>
+                    </div>
 
 				</div>
 			</div>

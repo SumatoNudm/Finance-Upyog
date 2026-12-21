@@ -81,6 +81,7 @@ import org.egov.infra.exception.ApplicationException;
 import org.egov.infra.exception.ApplicationRuntimeException;
 import org.egov.infra.microservice.models.Department;
 import org.egov.infra.microservice.utils.MicroserviceUtils;
+import org.egov.masters.model.AccountEntity;
 import org.egov.model.bills.EgBillSubType;
 import org.egov.model.masters.PurchaseOrder;
 import org.egov.model.masters.WorkOrder;
@@ -229,7 +230,8 @@ public class AjaxCommonController {
 	@GetMapping(value = "/getentitesbyaccountdetailtype", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<String> findEntitesByAccountDetailType(@RequestParam @SafeHtml final String name,
-            @RequestParam @SafeHtml final String accountDetailType) {
+            @RequestParam @SafeHtml final String accountDetailType,
+            @RequestParam(value = "includeAmount", required = false, defaultValue = "false") final boolean includeAmount) {
         final List<String> entityNames = new ArrayList<>();
         List<EntityType> entitiesList = new ArrayList<>();
         final Accountdetailtype detailType = accountdetailtypeService.findOne(Integer.parseInt(accountDetailType));
@@ -245,8 +247,16 @@ public class AjaxCommonController {
             LOGGER.error("Error occured entity is not found" + e.getMessage());
             entitiesList = new ArrayList<>();
         }
-        for (final EntityType entity : entitiesList)
-            entityNames.add(entity.getCode() + " - " + entity.getName() + "~" + entity.getEntityId());
+        for (final EntityType entity : entitiesList) {
+            String entry = entity.getCode() + " - " + entity.getName() + "~" + entity.getEntityId();
+            if (includeAmount) {
+                String amount = "";
+                if (entity instanceof AccountEntity && ((AccountEntity) entity).getAmount() != null)
+                    amount = ((AccountEntity) entity).getAmount().toPlainString();
+                entry = entry + "~" + amount;
+            }
+            entityNames.add(entry);
+        }
 
         return entityNames;
     }
